@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>牛马时钟</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-primary: #1a1a2e;
+            --text-secondary: #6b7280;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+        }
+
+        /* Header */
+        .header {
+            padding: 20px 16px 10px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        /* Top Stats Card */
+        .top-stats-card {
+            margin: 20px 16px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+
+        .top-stats-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .top-stats-header svg {
+            width: 24px;
+            height: 24px;
+            opacity: 0.8;
+        }
+
+        .top-stats-header span {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .top-stats-content {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .earned-amount {
+            font-size: 32px;
+            font-weight: 800;
+        }
+
+        .earned-label {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+
+        .target-amount {
+            text-align: right;
+        }
+
+        .target-amount .value {
+            font-size: 24px;
+            font-weight: 700;
+            opacity: 0.95;
+        }
+
+        .target-amount .label {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: white;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 24px 16px 12px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 0 16px 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .card-header .icon {
+            width: 20px;
+            height: 20px;
+            color: var(--primary-color);
+        }
+
+        .card-header span {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .card-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .card-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        /* Row Cards */
+        .row-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 0 16px;
+        }
+
+        .row-cards .card {
+            margin: 0;
+        }
+
+        .row-cards .card-value {
+            font-size: 24px;
+        }
+
+        /* Payday Info */
+        .payday-card {
+            background: #f3f4f6;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 0 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .payday-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .payday-icon svg {
+            width: 24px;
+            height: 24px;
+            color: var(--primary-color);
+        }
+
+        .payday-info h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .payday-info p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .payday-info p.urgent {
+            color: #10b981;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: space-around;
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        }
+
+        .nav-item.active .nav-icon,
+        .nav-item.active .nav-label {
+            color: var(--primary-color);
+        }
+
+        .nav-item.active .nav-label {
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            width: 26px;
+            height: 26px;
+            color: #d1d5db;
+            margin-bottom: 4px;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            color: #9ca3af;
+            font-weight: 500;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Settings Styles */
+        .settings-group {
+            margin-bottom: 24px;
+        }
+
+        .settings-group-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0 16px 12px;
+        }
+
+        .settings-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            margin: 0 16px 16px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .setting-item {
+            margin-bottom: 20px;
+        }
+
+        .setting-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .setting-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .setting-label span:first-child {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .setting-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #e5e7eb;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.4);
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+        }
+
+        .slider-labels span {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .divider {
+            height: 1px;
+            background: #e5e7eb;
+            margin: 16px 0;
+        }
+
+        /* Weekday Selector */
+        .weekday-selector {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .weekday-chip {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            background: #f3f4f6;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .weekday-chip.selected {
+            background: rgba(102, 126, 234, 0.1);
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        /* Statistics Card */
+        .stats-card {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 0 16px;
+            color: white;
+        }
+
+        .stats-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .stats-header svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .stats-header span {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .stats-grid {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-item .value {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .stat-item .label {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+
+        /* Toggle Switch */
+        .toggle-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .toggle {
+            width: 52px;
+            height: 32px;
+            background: #e5e7eb;
+            border-radius: 16px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle.active {
+            background: var(--primary-color);
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            top: 4px;
+            left: 4px;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .toggle.active::after {
+            transform: translateX(20px);
+        }
+
+        /* Info Row */
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 16px;
+        }
+
+        .info-item span:first-child {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .info-item span:last-child {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: block;
+            margin-top: 4px;
+        }
+
+        /* Weekday Labels */
+        .weekday-labels {
+            margin-bottom: 8px;
+        }
+
+        .weekday-labels span {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Home Tab -->
+        <div id="home-tab" class="tab-content active">
+            <div class="header">
+                <h1>牛马时钟</h1>
+            </div>
+
+            <!-- Top Stats -->
+            <div class="top-stats-card">
+                <div class="top-stats-header">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                        <polyline points="17 6 23 6 23 12"></polyline>
+                    </svg>
+                    <span>本月进度</span>
+                </div>
+                <div class="top-stats-content">
+                    <div class="earned">
+                        <div class="earned-amount" id="monthly-earned">¥0</div>
+                        <div class="earned-label">已赚取</div>
+                    </div>
+                    <div class="target-amount">
+                        <div class="value" id="monthly-target">¥0</div>
+                        <div class="label">月薪目标</div>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                </div>
+                <div class="progress-text" id="progress-text">0%</div>
+            </div>
+
+            <div class="section-title">本月统计</div>
+            <div class="card">
+                <div class="card-header">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                        <line x1="1" y1="10" x2="23" y2="10"></line>
+                    </svg>
+                    <span>本月已得工资</span>
+                </div>
+                <div class="card-value" style="color: #10b981;" id="month-salary">¥0</div>
+                <div class="card-subtitle" id="cycle-info">周期: -</div>
+            </div>
+
+            <div class="section-title">工资明细</div>
+            <div class="card">
+                <div class="card-header">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                    </svg>
+                    <span>日薪</span>
+                </div>
+                <div class="card-value" style="color: #667eea;" id="daily-salary">¥0</div>
+                <div class="card-subtitle">按22天计算</div>
+            </div>
+
+            <div class="row-cards">
+                <div class="card">
+                    <div class="card-header">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        <span>今日工资</span>
+                    </div>
+                    <div class="card-value" style="color: #f59e0b;" id="today-salary">¥0</div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                        <span>总工资</span>
+                    </div>
+                    <div class="card-value" style="color: #8b5cf6;" id="total-salary">¥0</div>
+                </div>
+            </div>
+
+            <div class="section-title">发薪日信息</div>
+            <div class="payday-card">
+                <div class="payday-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                </div>
+                <div class="payday-info">
+                    <h3 id="payday-text">发薪日: 每月10日</h3>
+                    <p id="days-until">距离发薪还有 0 天</p>
+                </div>
+            </div>
+
+            <div style="height: 32px;"></div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settings-tab" class="tab-content">
+            <div class="header">
+                <h1>设置</h1>
+            </div>
+
+            <div class="settings-group">
+                <div class="settings-group-title">💰 工资设置</div>
+                <div class="settings-card">
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <span>月薪</span>
+                            <span class="setting-value" id="salary-value">¥8,000</span>
+                        </div>
+                        <input type="range" class="slider" id="salary-slider" min="3000" max="50000" step="500" value="8000">
+                        <div class="slider-labels">
+                            <span>¥3,000</span>
+                            <span>¥50,000</span>
+                        </div>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="info-row">
+                        <div class="info-item">
+                            <span>日薪</span>
+                            <span id="info-daily">¥364</span>
+                        </div>
+                        <div class="info-item">
+                            <span>小时薪</span>
+                            <span id="info-hourly">¥36</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <div class="settings-group-title">📅 发薪日设置</div>
+                <div class="settings-card">
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <span>发薪日</span>
+                            <span class="setting-value" id="payday-value">每月10日</span>
+                        </div>
+                        <input type="range" class="slider" id="payday-slider" min="1" max="28" value="10">
+                        <div class="slider-labels">
+                            <span>1日</span>
+                            <span>28日</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <div class="settings-group-title">📆 工作日设置</div>
+                <div class="settings-card">
+                    <div class="setting-item">
+                        <div class="setting-label">
+                            <span>计算周末</span>
+                            <div class="toggle" id="weekend-toggle" onclick="toggleWeekend()"></div>
+                        </div>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="weekday-labels">
+                        <span>选择工作日</span>
+                    </div>
+                    <div class="weekday-selector" id="weekday-selector">
+                        <div class="weekday-chip selected" onclick="toggleWeekday(1)">周一</div>
+                        <div class="weekday-chip selected" onclick="toggleWeekday(2)">周二</div>
+                        <div class="weekday-chip selected" onclick="toggleWeekday(3)">周三</div>
+                        <div class="weekday-chip selected" onclick="toggleWeekday(4)">周四</div>
+                        <div class="weekday-chip selected" onclick="toggleWeekday(5)">周五</div>
+                        <div class="weekday-chip" onclick="toggleWeekday(6)">周六</div>
+                        <div class="weekday-chip" onclick="toggleWeekday(7)">周日</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <div class="settings-group-title">🔧 其他设置</div>
+                <div class="settings-card">
+                    <div class="setting-item" onclick="resetTotal()" style="cursor: pointer;">
+                        <div class="setting-label">
+                            <span style="color: #ef4444;">重置总工资</span>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2">
+                                <polyline points="1 4 1 10 7 10"></polyline>
+                                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <div class="stats-card">
+                    <div class="stats-header">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="20" x2="18" y2="10"></line>
+                            <line x1="12" y1="20" x2="12" y2="4"></line>
+                            <line x1="6" y1="20" x2="6" y2="14"></line>
+                        </svg>
+                        <span>本月统计</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="value" id="stat-worked">0天</div>
+                            <div class="label">已工作</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="value">22天</div>
+                            <div class="label">应工作</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="value" id="stat-rate">0%</div>
+                            <div class="label">完成率</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="height: 32px;"></div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="switchTab('home')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                <span class="nav-label">首页</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('settings')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                <span class="nav-label">设置</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // App State
+        let state = {
+            monthlySalary: 8000,
+            payday: 10,
+            includeWeekends: false,
+            workDays: [1, 2, 3, 4, 5],
+            totalEarned: 0
+        };
+
+        // Load from localStorage
+        function loadState() {
+            const saved = localStorage.getItem('niuma_clock_state');
+            if (saved) {
+                state = JSON.parse(saved);
+                updateUI();
+            }
+        }
+
+        // Save to localStorage
+        function saveState() {
+            localStorage.setItem('niuma_clock_state', JSON.stringify(state));
+        }
+
+        // Format currency
+        function formatCurrency(amount) {
+            return '¥' + amount.toLocaleString('zh-CN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        }
+
+        // Calculate work days
+        function calculateWorkDays(includeWeekends, workDays) {
+            const now = new Date();
+            const payday = state.payday;
+            
+            let cycleStart, cycleEnd;
+            
+            if (now.getDate() < payday) {
+                cycleStart = new Date(now.getFullYear(), now.getMonth() - 1, payday + 1);
+                cycleEnd = new Date(now.getFullYear(), now.getMonth(), payday);
+            } else {
+                cycleStart = new Date(now.getFullYear(), now.getMonth(), payday + 1);
+                cycleEnd = new Date(now.getFullYear(), now.getMonth() + 1, payday);
+            }
+            
+            let workDaysCount = 0;
+            let currentDate = new Date(cycleStart);
+            
+            while (currentDate <= cycleEnd) {
+                const weekday = currentDate.getDay();
+                
+                if (includeWeekends) {
+                    workDaysCount++;
+                } else {
+                    if (workDays.includes(weekday)) {
+                        workDaysCount++;
+                    }
+                }
+                
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+            
+            return { start: cycleStart, end: cycleEnd, days: workDaysCount };
+        }
+
+        // Update all UI
+        function updateUI() {
+            const dailySalary = state.monthlySalary / 22;
+            const hourlySalary = dailySalary / 10;
+            const cycle = calculateWorkDays(state.includeWeekends, state.workDays);
+            
+            // Calculate monthly earned (simplified: based on days passed in cycle)
+            const now = new Date();
+            const daysPassed = Math.floor((now - cycle.start) / (1000 * 60 * 60 * 24)) + 1;
+            const monthlyEarned = Math.min(daysPassed * dailySalary, state.monthlySalary);
+            
+            // Calculate days until payday
+            let nextPayday;
+            if (now.getDate() < state.payday) {
+                nextPayday = new Date(now.getFullYear(), now.getMonth(), state.payday);
+            } else {
+                nextPayday = new Date(now.getFullYear(), now.getMonth() + 1, state.payday);
+            }
+            const daysUntil = Math.ceil((nextPayday - now) / (1000 * 60 * 60 * 24));
+            
+            // Update home screen
+            document.getElementById('monthly-earned').textContent = formatCurrency(monthlyEarned);
+            document.getElementById('monthly-target').textContent = formatCurrency(state.monthlySalary);
+            document.getElementById('month-salary').textContent = formatCurrency(monthlyEarned);
+            document.getElementById('daily-salary').textContent = formatCurrency(dailySalary);
+            document.getElementById('today-salary').textContent = formatCurrency(dailySalary);
+            document.getElementById('total-salary').textContent = formatCurrency(state.totalEarned);
+            
+            // Progress
+            const progress = Math.min(monthlyEarned / state.monthlySalary * 100, 100);
+            document.getElementById('progress-fill').style.width = progress + '%';
+            document.getElementById('progress-text').textContent = progress.toFixed(1) + '%';
+            
+            // Cycle info
+            const startStr = `${cycle.start.getFullYear()}年${cycle.start.getMonth() + 1}月${cycle.start.getDate()}日`;
+            const endStr = `${cycle.end.getFullYear()}年${cycle.end.getMonth() + 1}月${cycle.end.getDate()}日`;
+            document.getElementById('cycle-info').textContent = `周期: ${startStr} - ${endStr}`;
+            
+            // Payday info
+            document.getElementById('payday-text').textContent = `发薪日: 每月${state.payday}日`;
+            const paydayEl = document.getElementById('days-until');
+            if (daysUntil === 0) {
+                paydayEl.textContent = '今天发薪日！';
+                paydayEl.className = 'payday-info p urgent';
+            } else {
+                paydayEl.textContent = `距离发薪还有 ${daysUntil} 天`;
+                paydayEl.className = 'payday-info p';
+            }
+            
+            // Update settings
+            document.getElementById('salary-value').textContent = formatCurrency(state.monthlySalary);
+            document.getElementById('salary-slider').value = state.monthlySalary;
+            document.getElementById('payday-value').textContent = `每月${state.payday}日`;
+            document.getElementById('payday-slider').value = state.payday;
+            document.getElementById('info-daily').textContent = formatCurrency(dailySalary);
+            document.getElementById('info-hourly').textContent = formatCurrency(hourlySalary);
+            
+            // Toggle weekend
+            const toggle = document.getElementById('weekend-toggle');
+            if (state.includeWeekends) {
+                toggle.classList.add('active');
+            } else {
+                toggle.classList.remove('active');
+            }
+            
+            // Update weekday chips
+            const weekdayChips = document.querySelectorAll('.weekday-chip');
+            weekdayChips.forEach((chip, index) => {
+                if (state.workDays.includes(index + 1)) {
+                    chip.classList.add('selected');
+                } else {
+                    chip.classList.remove('selected');
+                }
+            });
+            
+            // Stats
+            document.getElementById('stat-worked').textContent = cycle.days + '天';
+            document.getElementById('stat-rate').textContent = Math.round(cycle.days / 22 * 100) + '%';
+        }
+
+        // Switch tab
+        function switchTab(tab) {
+            const homeTab = document.getElementById('home-tab');
+            const settingsTab = document.getElementById('settings-tab');
+            const navItems = document.querySelectorAll('.nav-item');
+            
+            if (tab === 'home') {
+                homeTab.classList.add('active');
+                settingsTab.classList.remove('active');
+                navItems[0].classList.add('active');
+                navItems[1].classList.remove('active');
+            } else {
+                homeTab.classList.remove('active');
+                settingsTab.classList.add('active');
+                navItems[0].classList.remove('active');
+                navItems[1].classList.add('active');
+            }
+        }
+
+        // Salary slider
+        document.getElementById('salary-slider').addEventListener('input', function(e) {
+            state.monthlySalary = parseInt(e.target.value);
+            saveState();
+            updateUI();
+        });
+
+        // Payday slider
+        document.getElementById('payday-slider').addEventListener('input', function(e) {
+            state.payday = parseInt(e.target.value);
+            saveState();
+            updateUI();
+        });
+
+        // Toggle weekend
+        function toggleWeekend() {
+            state.includeWeekends = !state.includeWeekends;
+            saveState();
+            updateUI();
+        }
+
+        // Toggle weekday
+        function toggleWeekday(day) {
+            if (state.includeWeekends) return;
+            
+            const index = state.workDays.indexOf(day);
+            if (index > -1) {
+                if (state.workDays.length > 1) {
+                    state.workDays.splice(index, 1);
+                }
+            } else {
+                state.workDays.push(day);
+                state.workDays.sort();
+            }
+            saveState();
+            updateUI();
+        }
+
+        // Reset total
+        function resetTotal() {
+            if (confirm('确定要将总工资重置为0吗？此操作不可恢复。')) {
+                state.totalEarned = 0;
+                saveState();
+                updateUI();
+                alert('已重置总工资');
+            }
+        }
+
+        // Initialize
+        loadState();
+    </script>
+</body>
+</html>
